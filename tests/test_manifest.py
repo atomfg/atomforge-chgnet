@@ -1,30 +1,50 @@
 from pathlib import Path
 import sys
 
+from atomforge_core.resources.resource_models import ExecutionResources
+from atomforge_testing import (
+    ModelEnvironmentContract,
+    ModelEnvironmentResolutionContract,
+    ModelManifestCase,
+    ModelManifestContract,
+    ModelManifestSymbolContract,
+    ModelRegistryContract,
+    ModelSinglePointRuntimeContract,
+    ModelSpecContract,
+)
 
 PLUGIN_SRC = Path(__file__).resolve().parents[1] / "src"
+PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
 
 if str(PLUGIN_SRC) not in sys.path:
     sys.path.insert(0, str(PLUGIN_SRC))
 
+from atomforge_chgnet.manifest import chgnet_manifest  # noqa: E402
 
-def test_chgnet_public_reexport_and_manifest_symbols():
-    from atomforge_chgnet import CHGNet
-    from atomforge_chgnet.manifest import chgnet_manifest
-    from atomforge_chgnet.spec import CHGNet as CHGNetSpec
+RUNTIME_RESOURCES = ExecutionResources(accelerator="cpu", precision="f32")
 
-    assert CHGNet is CHGNetSpec
 
-    assert chgnet_manifest.model_spec.load_symbol() is CHGNetSpec
-    assert chgnet_manifest.executor_cls.load_symbol().__name__ == "CHGNetExecutor"
-    assert chgnet_manifest.supported_properties.load_symbol()
-    assert str(chgnet_manifest.environment_factory_cls) == (
-        "atomforge_chgnet.environment:CHGNetEnvironmentFactory"
+def chgnet_spec_factory(model_cls):
+    return model_cls()
+
+
+class TestCHGNetManifest(
+    ModelManifestContract,
+    ModelManifestSymbolContract,
+    ModelSpecContract,
+    ModelRegistryContract,
+    ModelEnvironmentContract,
+    ModelEnvironmentResolutionContract,
+    ModelSinglePointRuntimeContract,
+):
+    manifest_case = ModelManifestCase(
+        manifest=chgnet_manifest,
+        entry_point_name="chgnet",
+        entry_point_package="atomforge-chgnet",
+        pyproject_path=PYPROJECT,
+        expected_entry_point_target=(
+            "atomforge_chgnet.manifest:chgnet_manifest"
+        ),
+        model_spec_factory=chgnet_spec_factory,
+        runtime_exec_resources=RUNTIME_RESOURCES,
     )
-    assert chgnet_manifest.environment_factory_cls.load_symbol()
-    assert chgnet_manifest.metadata.load_symbol().id == "chgnet"
-    assert chgnet_manifest.resource_capabilities.load_symbol().accelerator == [
-        "cpu",
-        "gpu",
-        "mps",
-    ]
