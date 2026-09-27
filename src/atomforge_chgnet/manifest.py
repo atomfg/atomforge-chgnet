@@ -1,6 +1,8 @@
 from atomforge_core.registry.model_manifest import ModelManifest
 
-task_overrides = {"atomic_descriptor": "atomforge_chgnet.overrides.atomic_fingerprint:AtomicFingerprintExecutor"}
+task_overrides = {
+    "atomic_descriptor": "atomforge_chgnet.overrides.atomic_fingerprint:AtomicFingerprintExecutor"
+}
 
 chgnet_manifest = ModelManifest(
     kind="chgnet",

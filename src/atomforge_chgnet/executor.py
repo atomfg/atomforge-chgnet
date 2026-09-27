@@ -6,12 +6,12 @@ from atomforge_core.structure import StructureData
 
 from atomforge_chgnet.spec import CHGNet
 
+
 class CHGNetExecutor(ModelExecutor[CHGNet]):
     def __init__(self, spec: CHGNet, resolved_resources: ResolvedResources) -> None:
         super().__init__(spec, resolved_resources)
         from chgnet.model import CHGNet as CHGNetModel
         from chgnet.utils import determine_device
-
 
         use_device = None
         if resolved_resources.accelerator == "gpu":
@@ -50,7 +50,6 @@ class CHGNetExecutor(ModelExecutor[CHGNet]):
         if Property.MAGMOMS in properties:
             task += "m"
 
-
         model_prediction = self._model.predict_graph(
             graph.to(self.device),
             task=task,
@@ -74,7 +73,11 @@ class CHGNetExecutor(ModelExecutor[CHGNet]):
         forces = results.get("forces").tolist() if "forces" in results else None
         magmoms = results.get("magmoms").tolist() if "magmoms" in results else None
         stress = results.get("stress").tolist() if "stress" in results else None
-        energies = model_prediction["site_energies"].tolist() if "site_energies" in model_prediction else None
+        energies = (
+            model_prediction["site_energies"].tolist()
+            if "site_energies" in model_prediction
+            else None
+        )
 
         return ModelResult(
             energy=energy,

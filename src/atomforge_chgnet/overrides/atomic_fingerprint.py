@@ -14,4 +14,6 @@ class AtomicFingerprintExecutor(TaskExecutor[AtomicDescriptor, AtomicDescriptorR
     ) -> AtomicDescriptorResult:
         model_executor = require_model_executor(context, task_kind=spec.kind)
         atomic_fingerprints = model_executor.compute_atomic_descriptors(spec.structure)
-        return AtomicDescriptorResult(descriptor=atomic_fingerprints, natoms=len(spec.structure.numbers))
+        return AtomicDescriptorResult(
+            descriptor=atomic_fingerprints, natoms=len(spec.structure.numbers)
+        )
