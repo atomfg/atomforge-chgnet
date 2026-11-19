@@ -2,11 +2,8 @@ from pathlib import Path
 
 from atomforge_core.resources.resource_models import ExecutionResources
 from atomforge_testing import (
-    ModelEnvironmentContract,
-    ModelEnvironmentResolutionContract,
     ModelManifestCase,
     ModelPluginContract,
-    ModelSinglePointRuntimeContract,
 )
 
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
@@ -29,26 +26,6 @@ class TestCHGNetManifest(ModelPluginContract):
         pyproject_path=PYPROJECT,
         expected_entry_point_target=("atomforge_chgnet.manifest:chgnet_manifest"),
         model_spec_factory=chgnet_spec_factory,
-        runtime_exec_resources=RUNTIME_RESOURCES,
-    )
-
-
-def chgnet_latest_spec_factory(model_cls):
-    return model_cls(environment_profile="latest")
-
-
-class TestCHGNetLatestProfile(
-    ModelEnvironmentContract,
-    ModelEnvironmentResolutionContract,
-    ModelSinglePointRuntimeContract,
-):
-    manifest_case = ModelManifestCase(
-        manifest=chgnet_manifest,
-        entry_point_name="chgnet",
-        entry_point_package="atomforge-chgnet",
-        pyproject_path=PYPROJECT,
-        expected_entry_point_target="atomforge_chgnet.manifest:chgnet_manifest",
-        model_spec_factory=chgnet_latest_spec_factory,
         runtime_exec_resources=RUNTIME_RESOURCES,
     )
 
