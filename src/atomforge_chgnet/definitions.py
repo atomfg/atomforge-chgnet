@@ -15,7 +15,7 @@ CHGNetSupportedProperties = frozenset(
 )
 
 CHGNetResourceCapabilities = ResourceCapabilities(
-    accelerator=["cpu", "gpu", "mps"],
+    accelerator=["cpu", "cuda", "mps"],
 )
 
 CHGNetMetadata = ModelMetadata(
