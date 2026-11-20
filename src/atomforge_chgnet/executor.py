@@ -69,15 +69,20 @@ class CHGNetExecutor(ModelExecutor[CHGNet]):
             if key in model_prediction
         }
 
-        energy = results.get("energy")
-        forces = results.get("forces").tolist() if "forces" in results else None
-        magmoms = results.get("magmoms").tolist() if "magmoms" in results else None
-        stress = results.get("stress").tolist() if "stress" in results else None
-        energies = (
-            model_prediction["site_energies"].tolist()
-            if "site_energies" in model_prediction
-            else None
-        )
+        import numpy as np
+
+        def float64(key, source=results):
+            # ModelResult holds float64 arrays whatever dtype the model ran
+            # in; np.array copies, so the result owns its memory.
+            if key not in source:
+                return None
+            return np.array(source[key], dtype=np.float64)
+
+        energy = float(results["energy"]) if "energy" in results else None
+        forces = float64("forces")
+        magmoms = float64("magmoms")
+        stress = float64("stress")
+        energies = float64("site_energies", model_prediction)
 
         return ModelResult(
             energy=energy,
