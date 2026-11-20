@@ -14,7 +14,7 @@ class CHGNetExecutor(ModelExecutor[CHGNet]):
         from chgnet.utils import determine_device
 
         use_device = None
-        if resolved_resources.accelerator == "gpu":
+        if resolved_resources.accelerator == "cuda":
             use_device = "cuda"
         elif resolved_resources.accelerator == "mps":
             use_device = "mps"
