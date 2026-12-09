@@ -15,4 +15,5 @@ chgnet_manifest = ModelManifest(
     distribution=["atomforge_chgnet"],
     probe="atomforge_runtime.probes.torch_probe:torch_probe",
     task_overrides=task_overrides,
+    variant_info="atomforge_chgnet.definitions:chgnet_variant_info",
 )

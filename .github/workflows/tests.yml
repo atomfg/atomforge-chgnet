@@ -1,0 +1,23 @@
+# CI for a plugin of the atomfg workspace. It tests the plugin against the released
+# atomforge from PyPI: the reusable workflow ignores the plugin's path sources
+# (../../atomforge/...), which are for development in the workspace. See the
+# workflow for its inputs.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    uses: atomfg/atomforge/.github/workflows/plugin-tests.yml@main
+    # chgnet bundles its weights, so there is no model cache to keep.
