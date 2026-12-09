@@ -8,13 +8,13 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "atomforge_core",
-    "atomforge-builtins",
+    "atomforge-core>=0.2,<0.3",
+    "atomforge-builtins>=0.2,<0.3",
 ]
 
 [dependency-groups]
 dev = [
-    "atomforge-testing[runtime,regression]",
+    "atomforge-testing[runtime,regression]>=0.2,<0.3",
     "pytest>=9.0.3",
 ]
 
