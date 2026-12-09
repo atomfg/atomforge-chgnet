@@ -22,7 +22,9 @@ class CHGNetExecutor(ModelExecutor[CHGNet]):
             use_device = "cpu"
 
         self.device = determine_device(use_device=use_device)
-        self._model = CHGNetModel.load(verbose=False, use_device=self.device)
+        self._model = CHGNetModel.load(
+            model_name=spec.model, verbose=False, use_device=self.device
+        )
 
     def convert_structure(self, structure: StructureData):
         from ase import Atoms
@@ -32,23 +34,23 @@ class CHGNetExecutor(ModelExecutor[CHGNet]):
     def compute(
         self, structure: StructureData, properties: frozenset[Property]
     ) -> ModelResult:
-        from pymatgen.io.ase import AseAtomsAdaptor
         from ase import units
+        from pymatgen.io.ase import AseAtomsAdaptor
 
         atoms = self.convert_structure(structure)
         pymatgen_structure = AseAtomsAdaptor.get_structure(atoms)
 
         graph = self._model.graph_converter(pymatgen_structure)
 
-        if Property.STRESS in properties:
-            task = "efs"
+        # chgnet takes only the tasks e, ef, em, efs and efsm: magnetic
+        # moments with forces come with stress too.
+        magmoms = Property.MAGMOMS in properties
+        if Property.STRESS in properties or (magmoms and Property.FORCES in properties):
+            task = "efsm" if magmoms else "efs"
         elif Property.FORCES in properties:
             task = "ef"
         else:
-            task = "e"
-
-        if Property.MAGMOMS in properties:
-            task += "m"
+            task = "em" if magmoms else "e"
 
         model_prediction = self._model.predict_graph(
             graph.to(self.device),

@@ -1,19 +1,28 @@
 [project]
 name = "atomforge-chgnet"
 version = "0.1.0"
-description = "Add your description here"
+description = "atomforge model plugin for the CHGNet pretrained interatomic potentials."
 readme = "README.md"
-authors = [
-    { name = "Mads-Peter", email = "machri@phys.au.dk" }
-]
-requires-python = ">=3.12"
+authors = [{ name = "the atomforge developers" }]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# Installed beside atomforge on the host and in the worker environment
+# (Python 3.12, environment.py): allow every Python atomforge supports.
+requires-python = ">=3.11"
+# Host-side dependencies only. chgnet and torch belong to the worker
+# environment (environment.py). The atomic_descriptor override imports
+# atomforge-builtins, but only on the worker, which has it with the task.
 dependencies = [
     "atomforge-core>=0.2,<0.3",
-    "atomforge-builtins>=0.2,<0.3",
 ]
+
+[project.urls]
+Documentation = "https://atomfg.github.io/atomforge/"
+Source = "https://github.com/atomfg/atomforge-chgnet"
 
 [dependency-groups]
 dev = [
+    "atomforge-builtins>=0.2,<0.3",
     "atomforge-testing[runtime,regression]>=0.2,<0.3",
     "pytest>=9.0.3",
 ]
@@ -24,6 +33,12 @@ chgnet = "atomforge_chgnet.manifest:chgnet_manifest"
 [build-system]
 requires = ["uv_build>=0.11.7,<0.12.0"]
 build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Fail on deprecation warnings, so that use of a deprecated atomforge API shows up
+# while the old API still works. Relax this if a third-party dependency warns.
+filterwarnings = ["error::DeprecationWarning"]
 
 [tool.uv.sources]
 atomforge_core = { path="../../atomforge/packages/atomforge-core", editable=true }
