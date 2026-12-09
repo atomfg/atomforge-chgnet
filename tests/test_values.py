@@ -28,10 +28,12 @@ RECORDED = VALUES["checkpoints"]
 
 # Same model, same float32 route (CHGNetCalculator and the plugin both call
 # predict_graph): what remains is summation order between runs and machines.
+# Stress: x86 CI differed from the arm64 recording by 1.1e-6 eV/Å³ (0.2 MPa)
+# for 0.2.0 on bcc Fe.
 TOLERANCES = {
     "energy_per_atom": 1e-5,
     "forces": 1e-4,
-    "stress": 1e-6,
+    "stress": 5e-6,
     "magmoms": 1e-4,
     "atom_fea": 1e-4,
 }
